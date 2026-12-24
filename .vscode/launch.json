@@ -8,6 +8,7 @@
 			"type": "node",
 			"request": "launch",
 			"name": "App",
+			"runtimeExecutable": "nodemon",
 			"skipFiles": [
 				"<node_internals>/**"
 			],

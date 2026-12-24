@@ -1,7 +1,12 @@
 (async () => {
-	global.logger = require('./utils/logger')();
+	try {
+		global.logger = require('./utils/logger')();
+		const { db, initializeDatabase } = require('./database/initialize_db');
 
-	const { db, initializeDatabase } = require('./database/initialize_db');
-
-	await initializeDatabase();
+		// initialize databases
+		await initializeDatabase();
+	} catch (error) {
+		logger.error(`Application went down, error: ${error}`);
+		await db.destroy();
+	}
 })()
