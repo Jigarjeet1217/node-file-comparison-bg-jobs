@@ -92,20 +92,20 @@ module.exports = (config) => {
 
 	const appLogger = winston.createLogger({
 		level: process.env.log_level || config.log_level,
-		transports: createTransports('App', ['error', 'warn', 'info', 'debug'])
+		transports: createTransports('App', ['error', 'debug'])
 	});
 
 	const dbLogger = winston.createLogger({
 		level: process.env.DB_LOG_LEVEL || config.log_level,
-		transports: createTransports('DB', ['error', 'warn', 'info', 'debug'])
+		transports: createTransports('DB', ['error', 'debug'])
 	});
 
 	function createLogMethods(logger) {
 		return {
-			info: (message, context = null) => logger.info(message, { context }),
-			warn: (message, context = null) => logger.warn(message, { context }),
-			debug: (message, context = null) => logger.debug(message, { context }),
-			error: (message, error = null) => logger.error(message, { error: error instanceof Error ? { message: error.message, stack: error.stack } : error })
+			info: (msg, context) => logger.info(`${msg} ${context}`),
+			warn: (msg, context) => logger.warn(`${msg} ${context}`),
+			debug: (msg, context) => logger.debug(`${msg} ${context}`),
+			error: (msg, error) => logger.error(`${msg} ${error?.stack ?? error?.message ?? error ?? null}`)
 		};
 	}
 	return {
