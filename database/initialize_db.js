@@ -1,11 +1,9 @@
-const knex = require('knex');
 const path = require('path');
 const fs = require('fs');
 const cwd = process.cwd();
-const knexConfig = require('../knexfile');
 
 // give soure point of initializing db
-const db = knex(knexConfig.development);
+const db = require('./knex');
 
 async function initializeDatabase() {
 	const migDir = path.join(cwd, 'database', 'migrations')
