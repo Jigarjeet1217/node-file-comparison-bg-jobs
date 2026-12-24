@@ -30,56 +30,86 @@ module.exports = (config) => {
 	const DailyRotateFile = require('winston-daily-rotate-file');
 	const { colorize, timestamp, json, printf, combine } = format;
 
-	let transports = [];
+	const logDirectory = path.resolve(process.cwd(), config.logDirectory);
 
-	// create logger transport 1 - logs folder
-	let logDirectory = path.resolve(process.cwd(), config.logDirectory);
 	fs.mkdirSync(logDirectory, { recursive: true });
 
-	// add global logging colors
 	winston.addColors(config.logColors);
 
-	// adding global scoped formatter
-	let consoleFormat = combine(
-		colorize({ all: true }),
-		timestamp({ format: config.logFileDateFormat }),
-		// json(),
-		printf(({ timestamp, level, message }) => `${timestamp} [${level}]: ${message}`)
-	)
+	const serializeContext = (context) => {
+		if (context === null || context === undefined) return '';
 
-	let logLevels = ['error', 'warn', 'info', 'debug'];
+		if (context instanceof Error) {
+			return JSON.stringify({ message: context.message, stack: context.stack });
+		}
+
+		try {
+			return JSON.stringify(context);
+		} catch {
+			return String(context);
+		}
+	};
+
+	const createTextFormat = (upperCase = false) => {
+		return printf(({ timestamp, level, message, ...metadata }) => {
+			const logLevel = upperCase ? level.toUpperCase() : level;
+			const context = Object.keys(metadata).length ? ` ${serializeContext(metadata)}` : '';
+			return `${timestamp} [${logLevel}]: ${message}${context}`;
+		});
+	};
 
 	const fileFormat = combine(
 		timestamp({ format: config.logFileDateFormat }),
-		config.logFormatType === 'json' ? json() : printf(({ timestamp, level, message }) => `${timestamp} [${level.toUpperCase()}]: ${message}`)
-	)
+		config.logFormatType === 'json' ? json() : createTextFormat(true)
+	);
 
-	logLevels.forEach(lvl => {
-		transports.push(
-			new DailyRotateFile({
-				filename: `${config.logDirectory}/App-${lvl}-%DATE%.log`,
-				datePattern: 'DD-MM-YYYY',
-				...config.logFileRotation,
-				format: fileFormat,
-				level: lvl
-			}))
-	})
+	const consoleFormat = combine(
+		colorize({ all: true }),
+		timestamp({ format: config.logFileDateFormat }),
+		createTextFormat()
+	);
 
-	if (config.printToConsole) {
-		transports.push(new winston.transports.Console({ format: consoleFormat, }))
+	function createTransports(prefix, levels) {
+		const transports = [];
+		levels.forEach(level => {
+			transports.push(
+				new DailyRotateFile({
+					filename: path.join(logDirectory, `${prefix}-${level}-%DATE%.log`),
+					datePattern: 'DD-MM-YYYY',
+					...config.logFileRotation,
+					format: fileFormat,
+					level
+				})
+			);
+		});
+
+		if (config.printToConsole) {
+			transports.push(new winston.transports.Console({ format: consoleFormat }));
+		}
+
+		return transports;
 	}
 
-	const logger = winston.createLogger({
-		level: process.env.log_level || config.log_level || 'debug',
-		transports
+	const appLogger = winston.createLogger({
+		level: process.env.log_level || config.log_level,
+		transports: createTransports('App', ['error', 'warn', 'info', 'debug'])
 	});
 
-	// changing default logger paramters
+	const dbLogger = winston.createLogger({
+		level: process.env.DB_LOG_LEVEL || config.log_level,
+		transports: createTransports('DB', ['error', 'warn', 'info', 'debug'])
+	});
+
+	function createLogMethods(logger) {
+		return {
+			info: (message, context = null) => logger.info(message, { context }),
+			warn: (message, context = null) => logger.warn(message, { context }),
+			debug: (message, context = null) => logger.debug(message, { context }),
+			error: (message, error = null) => logger.error(message, { error: error instanceof Error ? { message: error.message, stack: error.stack } : error })
+		};
+	}
 	return {
-		...logger,
-		info: (msg, context = null) => logger.info(`${msg} ${context || ''}`),
-		warn: (msg, context = null) => logger.warn(`${msg} ${context || ''}`),
-		debug: (msg, context = null) => logger.debug(`${msg} ${context || ''}`),
-		error: (msg, error) => logger.error(`${msg} ${error?.stack ?? error?.message ?? error ?? null}`)
+		...createLogMethods(appLogger),
+		db: createLogMethods(dbLogger)
 	};
 }
