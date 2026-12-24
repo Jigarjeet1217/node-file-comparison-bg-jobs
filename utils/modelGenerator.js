@@ -256,7 +256,7 @@ async function generateModel({ schema, table }) {
 	const formattedSchema = formatJsonSchema(jsonSchema);
 
 	const modelContent = `
-const BaseModel = require('../utils/base.model');
+const BaseModel = require('./BaseModel');
 
 class ${modelName} extends BaseModel {
     static get tableName() {

@@ -1,4 +1,4 @@
-const BaseModel = require('../utils/base.model');
+const BaseModel = require('./BaseModel');
 
 class Users extends BaseModel {
 	static get tableName() {
