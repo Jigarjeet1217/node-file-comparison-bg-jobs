@@ -17,8 +17,13 @@ module.exports = {
 			max: 10
 		},
 		migrations: {
-			directory: "./database/migrations",
-			tableName: "knex_migrations"
+			directory: "./database/migrations/ddl",
+			tableName: "knex_migrations_ddl",
+
+			// directory: "./database/migrations/dml",
+			// tableName: "knex_migrations_ddl"
+
+			schemaName: 'public'
 		},
 
 		seeds: {

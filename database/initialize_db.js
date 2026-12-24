@@ -16,13 +16,18 @@ async function initializeDatabase() {
 		if (!fs.existsSync(migDir)) fs.mkdirSync(migDir)
 		if (!fs.existsSync(seedDir)) fs.mkdirSync(seedDir)
 
+		logger.info('Creating database schema...');
+		await db.raw('CREATE SCHEMA IF NOT EXISTS main');
+
 		logger.info("Running database migrations....");
 		await db.migrate.latest();
 		logger.info("Database migrations completed!!!");
 
-		logger.info("Running database seeds....");
-		await db.seed.run();
-		logger.info("Database seeds completed!!!");
+
+		// run seed file manually once on db configuration
+		// logger.info("Running database seeds....");
+		// await db.seed.run();
+		// logger.info("Database seeds completed!!!");
 	} catch (error) {
 		logger.error("Database migration failed", error);
 		throw error;

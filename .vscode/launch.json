@@ -9,6 +9,7 @@
 			"request": "launch",
 			"name": "App",
 			"runtimeExecutable": "nodemon",
+			"console": "integratedTerminal",
 			"skipFiles": [
 				"<node_internals>/**"
 			],
