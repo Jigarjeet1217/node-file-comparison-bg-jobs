@@ -17,5 +17,10 @@
   "bugs": {
     "url": "https://github.com/Jigarjeet1217/node-background-jobs/issues"
   },
-  "homepage": "https://github.com/Jigarjeet1217/node-background-jobs#readme"
+  "homepage": "https://github.com/Jigarjeet1217/node-background-jobs#readme",
+  "dependencies": {
+    "knex": "^3.3.0",
+    "objection": "^4.4.6",
+    "pg": "^8.23.1"
+  }
 }
