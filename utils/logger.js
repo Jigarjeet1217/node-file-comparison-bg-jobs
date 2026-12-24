@@ -77,9 +77,9 @@ module.exports = (config) => {
 	// changing default logger paramters
 	return {
 		...logger,
-		info: (msg, context) => logger.info(`${msg} ${context}`),
-		warn: (msg, context) => logger.warn(`${msg} ${context}`),
-		debug: (msg, context) => logger.debug(`${msg} ${context}`),
+		info: (msg, context = null) => logger.info(`${msg} ${context || ''}`),
+		warn: (msg, context = null) => logger.warn(`${msg} ${context || ''}`),
+		debug: (msg, context = null) => logger.debug(`${msg} ${context || ''}`),
 		error: (msg, error) => logger.error(`${msg} ${error?.stack ?? error?.message ?? error ?? null}`)
 	};
 }
