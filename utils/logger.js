@@ -102,9 +102,9 @@ module.exports = (config) => {
 
 	function createLogMethods(logger) {
 		return {
-			info: (msg, context) => logger.info(`${msg} ${context}`),
-			warn: (msg, context) => logger.warn(`${msg} ${context}`),
-			debug: (msg, context) => logger.debug(`${msg} ${context}`),
+			info: (msg, context = '') => logger.info(`${msg} ${context ? JSON.stringify(context) : ''}`),
+			warn: (msg, context = '') => logger.warn(`${msg} ${context ? JSON.stringify(context) : ''}`),
+			debug: (msg, context = '') => logger.debug(`${msg} ${context ? JSON.stringify(context) : ''}`),
 			error: (msg, error) => logger.error(`${msg} ${error?.stack ?? error?.message ?? error ?? null}`)
 		};
 	}
