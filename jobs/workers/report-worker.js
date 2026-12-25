@@ -18,6 +18,8 @@ reportWorker.on('completed', (job, result) => {
 
 reportWorker.on('failed', (job, error) => {
 	logger.error(`Job ${job?.id} failed:`, error.message);
+	logger.error('Attempts made:', job?.attemptsMade);
+	logger.error('Error:', error.message);
 });
 
 reportWorker.on('error', error => {
