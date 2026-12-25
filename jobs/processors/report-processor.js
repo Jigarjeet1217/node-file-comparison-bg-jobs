@@ -1,6 +1,8 @@
 async function processReport(job) {
 	logger.info('Processing report...');
-	logger.info(`Job meta data: ${JSON.stringify(job)}`);
+	logger.info(`Job id: ${job.id}`);
+	logger.info(`Job name: ${job.name}`);
+	logger.info(`Job data: ${job.data}`);
 
 	// Simulate a time-consuming operation
 	await new Promise(resolve => setTimeout(resolve, 5000));
